@@ -1,7 +1,7 @@
 import re
 import sys
 import os
-
+ 
 def srt_to_html(input_file):
     """Converts an SRT subtitle file to a human-readable HTML file with embedded CSS, setting Japanese as the HTML language code.
     
@@ -15,12 +15,12 @@ def srt_to_html(input_file):
         FileNotFoundError: If input_file doesn't exist.
         UnicodeDecodeError: If the SRT file contains invalid UTF-8.
     """
-
+ 
     # Generate output filename automatically
     base_name = os.path.splitext(input_file)[0]
     output_file = f"{base_name}.html"
     
-    with open(input_file, 'r', encoding='utf-8') as f:
+    with open(input_file, 'r', encoding='utf-8-sig') as f:
         content = f.read()
     
     # Edge case: remove digit lines only if followed by timecode
@@ -33,8 +33,11 @@ def srt_to_html(input_file):
         filtered.append(line)
     content = '\n'.join(filtered)
     
-    # Remove timecodes (format: 00:00:00,000 --> 00:00:00,000)
-    content = re.sub(r'\d{2}:\d{2}:\d{2},\d{3} --> \d{2}:\d{2}:\d{2},\d{3}', '', content)
+    # Remove the VTT header block (SRT files don't have one)
+    content = re.sub(r'\AWEBVTT.*?(\n\n|\Z)', '', content, flags=re.DOTALL)
+ 
+    # Remove timecode lines: SRT uses a comma, VTT a period, and VTT may omit hours
+    content = re.sub(r'^(\d+:)?\d{2}:\d{2}[,.]\d{3} --> .*$', '', content, flags=re.MULTILINE)
     
     # Remove extra blank lines, convert to <p> tags
     lines = content.strip().split('\n\n')
@@ -72,19 +75,20 @@ def srt_to_html(input_file):
     
     print(f"HTML conversion complete! Output saved to {output_file}")
     input("Press Enter to close...")  # Keeps window open so you can see the message
-
+ 
 # Check if file was provided
 if len(sys.argv) < 2:
     print("Usage: Drag and drop an SRT file onto this script, or run:")
     print("python srt_to_html.py yourfile.srt")
     input("Press Enter to close...")
     sys.exit(1)
-
+ 
 input_srt = sys.argv[1]
-
+ 
 if not os.path.exists(input_srt):
     print(f"Error: File '{input_srt}' not found!")
     input("Press Enter to close...")
     sys.exit(1)
-
+ 
 srt_to_html(input_srt)
+ 
