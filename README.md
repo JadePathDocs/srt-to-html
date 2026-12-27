@@ -1,6 +1,6 @@
 # srt-to-html
 
-A simple Python script that converts a subtitle file (SRT) into HTML, creating a readable web page transcript.
+A simple Python script that converts a subtitle file (SRT) into HTML, creating a readable web page transcript. It also supports VTT files.
 
 ## Usage
 
